@@ -26,7 +26,6 @@ public class Main extends JFrame {
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(10, 10));
 
-        // Top panel: search label + field + buttons
         JPanel top = new JPanel(new GridBagLayout());
         top.setBorder(new EmptyBorder(8, 8, 0, 8));
         GridBagConstraints gbc = new GridBagConstraints();
@@ -50,7 +49,6 @@ public class Main extends JFrame {
 
         add(top, BorderLayout.NORTH);
 
-        // Center: two side-by-side scroll panes with text areas
         originalArea.setEditable(false);
         filteredArea.setEditable(false);
         originalArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
@@ -66,8 +64,7 @@ public class Main extends JFrame {
         split.setBorder(new EmptyBorder(0, 8, 8, 8));
         add(split, BorderLayout.CENTER);
 
-        // Wire up actions
-        searchButton.setEnabled(false); // disabled until a file is loaded
+        searchButton.setEnabled(false);
 
         loadButton.addActionListener(this::onLoad);
         searchButton.addActionListener(this::onSearch);
@@ -90,9 +87,7 @@ public class Main extends JFrame {
     }
 
     private void loadFileToLeftArea(Path path) {
-        // Read entire file and display on the left text area
         try {
-            // Using Files.readAllLines with UTF-8 for full display on left
             List<String> allLines = Files.readAllLines(path, StandardCharsets.UTF_8);
             originalArea.setText(String.join(System.lineSeparator(), allLines));
             originalArea.setCaretPosition(0);
@@ -111,14 +106,12 @@ public class Main extends JFrame {
         }
         String query = searchField.getText();
         if (query == null) query = "";
-        final String needle = query; // effectively final for lambda below
+        final String needle = query;
 
-        // Use java data stream processing with try-with-resources as requested
-        // NOTE: The Stream + filter(lambda) below is the core requirement for this lab.
         try (Stream<String> lines = Files.lines(loadedPath, StandardCharsets.UTF_8)) {
             List<String> matches = lines
                     .filter(Objects::nonNull)
-                    .filter(s -> s.contains(needle)) // lambda expression with Stream.filter
+                    .filter(s -> s.contains(needle))
                     .collect(Collectors.toList());
 
             filteredArea.setText(String.join(System.lineSeparator(), matches));
@@ -132,7 +125,6 @@ public class Main extends JFrame {
     }
 
     public static void main(String[] args) {
-        // DO NOT throw IOException from main — all IO is handled via try/catch in the event handlers
         SwingUtilities.invokeLater(() -> new Main().setVisible(true));
     }
 }
